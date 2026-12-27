@@ -1,0 +1,40 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r "图形自动点击器_GitHub云端编译/requirements.txt"
+
+      - name: Build EXE
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed `
+            --name "图形自动点击器" `
+            --add-data "图形自动点击器_GitHub云端编译/templates;templates" `
+            --collect-all cv2 `
+            --collect-all pyautogui `
+            "图形自动点击器_GitHub云端编译/图形自动点击器.py"
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: 图形自动点击器-Windows
+          path: dist/图形自动点击器.exe
